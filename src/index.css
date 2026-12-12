@@ -28,6 +28,8 @@
     background-color: var(--bg-canvas);
     color: var(--text-primary);
     -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+    touch-action: manipulation;
   }
 
   code, pre, textarea.code-editor {

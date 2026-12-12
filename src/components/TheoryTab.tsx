@@ -11,10 +11,33 @@ export function TheoryTab({ selectedChapterId, onSelectChapter }: TheoryTabProps
   const chapter = theoryChapters.find((c) => c.id === selectedChapterId) ?? theoryChapters[0];
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-      {/* Chapter Sidebar */}
-      <aside className="lg:col-span-3 space-y-2">
-        <div className="p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+    <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6">
+      {/* Mobile Horizontal Chapter Selector */}
+      <div className="lg:hidden space-y-2">
+        <div className="flex gap-2 overflow-x-auto pb-1 -mx-1 px-1">
+          {theoryChapters.map((c) => {
+            const active = c.id === chapter.id;
+            return (
+              <button
+                key={c.id}
+                type="button"
+                onClick={() => onSelectChapter(c.id)}
+                className={`shrink-0 min-h-[44px] px-3.5 py-2 rounded-xl text-xs font-semibold border transition-colors cursor-pointer ${
+                  active
+                    ? 'bg-blue-600 text-white border-blue-600 shadow-sm'
+                    : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-800'
+                }`}
+              >
+                {c.chapterNumber}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Desktop Chapter Sidebar */}
+      <aside className="hidden lg:block lg:col-span-3 space-y-2">
+        <div className="p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 sticky top-28">
           <h2 className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 px-2 mb-2">
             Giáo trình IT001.R18 UIT
           </h2>

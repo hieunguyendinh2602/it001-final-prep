@@ -48,12 +48,12 @@ export function CppSandbox({
           <Terminal className="w-4 h-4 text-blue-600 dark:text-blue-400" />
           <span className="font-semibold text-sm text-slate-900 dark:text-slate-100">{title}</span>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           {annotatedLines.length > 0 && (
             <button
               type="button"
               onClick={() => setShowAnnotations((v) => !v)}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-0 px-3 py-2 sm:py-1.5 rounded-lg text-xs font-medium border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors cursor-pointer"
             >
               <HelpCircle className="w-3.5 h-3.5" />
               {showAnnotations ? 'Ẩn chú thích dòng' : 'Xem chú thích dòng'}
@@ -62,7 +62,7 @@ export function CppSandbox({
           <button
             type="button"
             onClick={handleReset}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-0 px-3 py-2 sm:py-1.5 rounded-lg text-xs font-medium border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors cursor-pointer"
           >
             <RotateCcw className="w-3.5 h-3.5" />
             Khôi phục
@@ -71,7 +71,7 @@ export function CppSandbox({
             type="button"
             onClick={handleRun}
             disabled={running || styleReport.hasBannedViolations}
-            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-0 px-3.5 py-2 sm:py-1.5 rounded-lg text-xs font-semibold bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors cursor-pointer"
           >
             <Play className="w-3.5 h-3.5" />
             {running ? 'Đang biên dịch...' : 'Chạy thử C++'}
@@ -104,7 +104,7 @@ export function CppSandbox({
           </div>
         </div>
 
-        <div className="lg:col-span-5 p-4 bg-slate-50/70 dark:bg-slate-900/50 space-y-3 overflow-y-auto max-h-[420px]">
+        <div className="lg:col-span-5 p-4 bg-slate-50/70 dark:bg-slate-900/50 space-y-3 lg:overflow-y-auto lg:max-h-[420px]">
           {styleReport.bannedMatches.length > 0 && (
             <div className="p-3 rounded-lg bg-red-50 dark:bg-red-950/50 border border-red-200 dark:border-red-900 text-xs text-red-800 dark:text-red-200 space-y-1">
               <div className="font-semibold flex items-center gap-1.5">
