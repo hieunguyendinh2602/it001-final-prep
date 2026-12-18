@@ -5,7 +5,7 @@ export function SummaryTab() {
   return (
     <div className="space-y-8">
       {/* Exam Structure Banner */}
-      <div className="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+      <div className="p-5 sm:p-6 rounded-2xl glass-surface space-y-4">
         <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400">
           <FileCheck2 className="w-4 h-4" />
           Phân tích cấu trúc đề thi Cuối Kỳ IT001 UIT (2022–2026)
@@ -62,7 +62,7 @@ export function SummaryTab() {
           {chapterCheatSheets.map((cs) => (
             <div
               key={cs.chapterId}
-              className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3"
+              className="p-4 rounded-2xl glass-surface space-y-3"
             >
               <h3 className="text-sm font-bold text-blue-700 dark:text-blue-400 border-b border-slate-200 dark:border-slate-800 pb-2">
                 {cs.chapterLabel}
@@ -118,7 +118,7 @@ export function SummaryTab() {
           {antiMistakeRules.map((rule) => (
             <div
               key={rule.id}
-              className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3"
+              className="p-4 rounded-2xl glass-surface space-y-3"
             >
               <div>
                 <span className="text-[11px] font-bold uppercase tracking-wider text-red-600 dark:text-red-400">

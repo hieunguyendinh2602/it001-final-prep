@@ -42,7 +42,7 @@ export function CppSandbox({
   };
 
   return (
-    <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm overflow-hidden">
+    <div className="rounded-2xl glass-surface overflow-hidden">
       <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 bg-slate-50 dark:bg-slate-800/70 border-b border-slate-200 dark:border-slate-800">
         <div className="flex items-center gap-2">
           <Terminal className="w-4 h-4 text-blue-600 dark:text-blue-400" />

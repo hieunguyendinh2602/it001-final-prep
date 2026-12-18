@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import type { UserProgress } from '../types/curriculum';
+import type { ExamScoreRecord, UserProgress } from '../types/curriculum';
 
 const STORAGE_KEY = 'it001_uit_prep_progress_v1';
 
@@ -9,6 +9,7 @@ const defaultProgress: UserProgress = {
   reviewedChapterIds: [],
   userSolutions: {},
   notes: {},
+  examScores: {},
 };
 
 export function useProgress() {
@@ -23,6 +24,7 @@ export function useProgress() {
         reviewedChapterIds: parsed.reviewedChapterIds ?? [],
         userSolutions: parsed.userSolutions ?? {},
         notes: parsed.notes ?? {},
+        examScores: parsed.examScores ?? {},
       };
     } catch {
       return defaultProgress;
@@ -81,6 +83,13 @@ export function useProgress() {
     }));
   };
 
+  const saveExamScore = (examId: string, record: ExamScoreRecord) => {
+    setProgress((prev) => ({
+      ...prev,
+      examScores: { ...(prev.examScores ?? {}), [examId]: record },
+    }));
+  };
+
   const exportProgress = (): string => JSON.stringify(progress, null, 2);
 
   const importProgress = (rawJson: string): boolean => {
@@ -95,6 +104,7 @@ export function useProgress() {
         reviewedChapterIds: parsed.reviewedChapterIds ?? [],
         userSolutions: parsed.userSolutions ?? {},
         notes: parsed.notes ?? {},
+        examScores: parsed.examScores ?? {},
       });
       return true;
     } catch {
@@ -110,6 +120,7 @@ export function useProgress() {
     markProblemSolved,
     toggleChapterReviewed,
     saveSolution,
+    saveExamScore,
     exportProgress,
     importProgress,
     resetProgress,

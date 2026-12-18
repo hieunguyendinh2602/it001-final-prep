@@ -12,6 +12,8 @@ import {
 import type { TabId } from './types/curriculum';
 import { wecodeProblems } from './data/wecodeProblems';
 import { useProgress } from './hooks/useProgress';
+import { useUiSettings } from './hooks/useUiSettings';
+import { UiCustomizer } from './components/UiCustomizer';
 import { RoadmapTab } from './components/RoadmapTab';
 import { TheoryTab } from './components/TheoryTab';
 import { PracticeTab } from './components/PracticeTab';
@@ -38,12 +40,15 @@ export function App() {
     }
   });
 
+  const { settings, updateSettings, resetUiSettings } = useUiSettings();
+
   const {
     progress,
     toggleTask,
     markProblemSolved,
     toggleChapterReviewed,
     saveSolution,
+    saveExamScore,
     exportProgress,
     importProgress,
     resetProgress,
@@ -71,36 +76,41 @@ export function App() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 transition-colors">
-      {/* Top Bar */}
-      <header className="sticky top-0 z-30 border-b border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-slate-900/95 backdrop-blur">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center shadow-sm">
+    <div className="min-h-screen text-slate-900 dark:text-slate-100 transition-colors">
+      {/* Liquid Glass Top Bar */}
+      <header className="sticky top-0 z-30 glass-surface-strong !border-x-0 !border-t-0 rounded-none">
+        <div className="max-w-7xl mx-auto px-3.5 sm:px-6 py-2.5 sm:py-3 flex items-center justify-between gap-2 sm:gap-3">
+          <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+            <div className="w-9 h-9 rounded-xl accent-bg text-white flex items-center justify-center shadow-sm shrink-0">
               <TerminalSquare className="w-5 h-5" />
             </div>
-            <div>
-              <h1 className="text-base sm:text-lg font-bold leading-tight text-slate-900 dark:text-white">
+            <div className="min-w-0">
+              <h1 className="text-sm sm:text-base lg:text-lg font-bold leading-tight text-slate-900 dark:text-white truncate">
                 IT001 UIT · Ôn Thi Cuối Kỳ C++
               </h1>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
+              <p className="hidden sm:block text-xs text-slate-500 dark:text-slate-400 truncate">
                 Lộ trình mất gốc 14 ngày · Chuẩn Courses &amp; Wecode (wecode-cpp-style-guide)
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
-            <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300">
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-100/90 dark:bg-emerald-950/90 text-emerald-800 dark:text-emerald-300 whitespace-nowrap">
               {progress.solvedProblemIds.length}/{wecodeProblems.length} AC
             </span>
+            <UiCustomizer
+              settings={settings}
+              onUpdate={updateSettings}
+              onReset={resetUiSettings}
+            />
             <button
               type="button"
               onClick={() => setDarkMode((d) => !d)}
               aria-label={darkMode ? 'Chuyển sang giao diện sáng' : 'Chuyển sang giao diện tối'}
-              className="inline-flex items-center justify-center gap-1.5 min-h-[40px] sm:min-h-0 px-3 py-1.5 rounded-xl text-xs font-semibold border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 transition-colors cursor-pointer"
+              className="inline-flex items-center justify-center gap-1.5 min-h-[40px] sm:min-h-0 px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-semibold border border-slate-200/80 dark:border-slate-700/80 bg-white/70 dark:bg-slate-800/70 hover:bg-white dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 transition-colors cursor-pointer"
             >
               {darkMode ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4" />}
-              <span className="hidden xs:inline sm:inline">{darkMode ? 'Sáng' : 'Tối'}</span>
+              <span className="hidden md:inline">{darkMode ? 'Sáng' : 'Tối'}</span>
             </button>
           </div>
         </div>
@@ -116,14 +126,15 @@ export function App() {
                   key={tab.id}
                   type="button"
                   onClick={() => setActiveTab(tab.id)}
-                  className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-colors cursor-pointer ${
+                  className={`inline-flex items-center gap-1.5 lg:gap-2 px-3 lg:px-3.5 py-2 rounded-xl text-xs lg:text-sm font-semibold whitespace-nowrap transition-colors cursor-pointer ${
                     active
-                      ? 'bg-blue-600 text-white shadow-sm'
-                      : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+                      ? 'accent-bg text-white shadow-sm'
+                      : 'text-slate-600 dark:text-slate-300 hover:bg-white/60 dark:hover:bg-slate-800/70'
                   }`}
                 >
                   <Icon className="w-4 h-4 shrink-0" />
-                  {tab.label}
+                  <span className="lg:hidden">{tab.shortLabel}</span>
+                  <span className="hidden lg:inline">{tab.label}</span>
                 </button>
               );
             })}
@@ -131,8 +142,8 @@ export function App() {
         </div>
       </header>
 
-      {/* Main Content (extra bottom padding on mobile for fixed bottom nav) */}
-      <main className="max-w-7xl mx-auto px-3.5 sm:px-6 py-4 sm:py-6 pb-24 sm:pb-8">
+      {/* Main Content */}
+      <main className="max-w-7xl mx-auto px-3.5 sm:px-6 py-4 sm:py-6 pb-24 sm:pb-10">
         {activeTab === 'roadmap' && (
           <RoadmapTab
             progress={progress}
@@ -151,6 +162,10 @@ export function App() {
           <TheoryTab
             selectedChapterId={selectedChapterId}
             onSelectChapter={setSelectedChapterId}
+            sidebarCollapsed={settings.theorySidebarCollapsed}
+            onToggleSidebar={() =>
+              updateSettings({ theorySidebarCollapsed: !settings.theorySidebarCollapsed })
+            }
           />
         )}
 
@@ -161,6 +176,10 @@ export function App() {
             progress={progress}
             onSaveSolution={saveSolution}
             onMarkSolved={markProblemSolved}
+            sidebarCollapsed={settings.practiceSidebarCollapsed}
+            onToggleSidebar={() =>
+              updateSettings({ practiceSidebarCollapsed: !settings.practiceSidebarCollapsed })
+            }
           />
         )}
 
@@ -169,6 +188,7 @@ export function App() {
             progress={progress}
             onToggleReviewed={toggleChapterReviewed}
             onJumpToTheory={handleJumpToTheory}
+            onSaveExamScore={saveExamScore}
           />
         )}
 
@@ -178,7 +198,7 @@ export function App() {
       {/* Mobile Bottom Navigation Bar */}
       <nav
         aria-label="Điều hướng di động"
-        className="sm:hidden fixed bottom-0 inset-x-0 z-40 border-t border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-slate-900/95 backdrop-blur pb-[env(safe-area-inset-bottom)]"
+        className="sm:hidden fixed bottom-0 inset-x-0 z-40 glass-surface-strong !border-x-0 !border-b-0 rounded-none pb-[env(safe-area-inset-bottom)]"
       >
         <div className="grid grid-cols-5">
           {TABS.map((tab) => {
@@ -191,7 +211,7 @@ export function App() {
                 onClick={() => setActiveTab(tab.id)}
                 className={`flex flex-col items-center justify-center gap-1 min-h-[56px] px-1 py-1.5 text-[11px] font-semibold transition-colors cursor-pointer ${
                   active
-                    ? 'text-blue-600 dark:text-blue-400'
+                    ? 'accent-text'
                     : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
                 }`}
               >

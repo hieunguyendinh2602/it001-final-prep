@@ -5,6 +5,19 @@ export interface AnnotatedLine {
   why: string;
 }
 
+export interface DeepDiveNote {
+  title: string;
+  stepByStepTrace: { step: string; state: string; note: string }[];
+  whyThisWorks: string;
+  recognizePattern: string[];
+}
+
+export interface SlideSnapshot {
+  src: string;
+  caption: string;
+  sourceFile: string;
+}
+
 export interface TheoryExample {
   id: string;
   title: string;
@@ -21,6 +34,7 @@ export interface TheoryConcept {
   plainExplanation: string;
   keyPoints: string[];
   trapWarning?: string;
+  deepDive?: DeepDiveNote;
 }
 
 export interface TheoryChapter {
@@ -30,6 +44,7 @@ export interface TheoryChapter {
   uitCourseRef: string;
   examWeight: string;
   summary: string;
+  slideSnapshots?: SlideSnapshot[];
   concepts: TheoryConcept[];
   examples: TheoryExample[];
 }
@@ -109,10 +124,42 @@ export interface ChapterCheatSheet {
   examPatterns: string[];
 }
 
+export interface MockExamQuestion {
+  id: string;
+  numberLabel: string;
+  kind: 'trace' | 'choice' | 'fill' | 'bug';
+  points: number;
+  prompt: string;
+  code?: string;
+  options?: { key: string; label: string }[];
+  acceptedAnswers: string[];
+  placeholder?: string;
+  displayAnswer: string;
+  explanation: string;
+}
+
+export interface MockExamSet {
+  id: string;
+  title: string;
+  subtitle: string;
+  durationMinutes: number;
+  sourcePdf: string;
+  questions: MockExamQuestion[];
+}
+
+export interface ExamScoreRecord {
+  score: number;
+  total: number;
+  correctCount: number;
+  totalQuestions: number;
+  date: string;
+}
+
 export interface UserProgress {
   completedTaskIds: string[];
   solvedProblemIds: string[];
   reviewedChapterIds: string[];
   userSolutions: Record<string, string>;
   notes: Record<string, string>;
+  examScores?: Record<string, ExamScoreRecord>;
 }

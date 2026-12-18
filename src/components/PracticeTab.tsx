@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import {
   Play,
   CheckCheck,
@@ -12,6 +12,8 @@ import {
   Sparkles,
   RotateCcw,
   Copy,
+  PanelLeftClose,
+  PanelLeftOpen,
 } from 'lucide-react';
 import { wecodeProblems } from '../data/wecodeProblems';
 import type { UserProgress } from '../types/curriculum';
@@ -24,6 +26,8 @@ interface PracticeTabProps {
   progress: UserProgress;
   onSaveSolution: (problemId: string, code: string) => void;
   onMarkSolved: (problemId: string, solved: boolean) => void;
+  sidebarCollapsed: boolean;
+  onToggleSidebar: () => void;
 }
 
 interface JudgeTestResult {
@@ -41,6 +45,8 @@ export function PracticeTab({
   progress,
   onSaveSolution,
   onMarkSolved,
+  sidebarCollapsed,
+  onToggleSidebar,
 }: PracticeTabProps) {
   const problem = wecodeProblems.find((p) => p.id === selectedProblemId) ?? wecodeProblems[0];
 
@@ -52,17 +58,19 @@ export function PracticeTab({
   const [customResult, setCustomResult] = useState<CompileRunResult | null>(null);
   const [judgeResults, setJudgeResults] = useState<JudgeTestResult[] | null>(null);
   const [isRunning, setIsRunning] = useState(false);
+  const [prevProblemId, setPrevProblemId] = useState<string>(problem.id);
   const [revealedHints, setRevealedHints] = useState<number>(0);
   const [showSolution, setShowSolution] = useState(false);
 
-  useEffect(() => {
+  if (prevProblemId !== problem.id) {
+    setPrevProblemId(problem.id);
     setCode(progress.userSolutions[problem.id] ?? problem.starterCode);
     setCustomInput(problem.testCases[0]?.input ?? '');
     setCustomResult(null);
     setJudgeResults(null);
     setRevealedHints(0);
     setShowSolution(false);
-  }, [problem.id]);
+  }
 
   const handleCodeChange = (next: string) => {
     setCode(next);
@@ -114,66 +122,98 @@ export function PracticeTab({
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6">
-      {/* Mobile Compact Problem Picker */}
-      <div className="lg:hidden p-3.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-2.5">
-        <div className="flex items-center justify-between gap-2">
-          <span className="text-xs font-bold text-slate-800 dark:text-slate-200">
-            Chọn bài ({filteredProblems.length} bài)
-          </span>
+      {/* Mobile / Collapsed Tablet Compact Problem Picker */}
+      <div
+        className={`${
+          sidebarCollapsed ? 'block lg:col-span-12' : 'lg:hidden'
+        } p-3.5 rounded-2xl glass-surface space-y-2.5`}
+      >
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            {sidebarCollapsed && (
+              <button
+                type="button"
+                onClick={onToggleSidebar}
+                aria-label="Mở danh sách bài tập"
+                className="hidden lg:inline-flex items-center gap-1.5 min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-semibold border border-slate-300/80 dark:border-slate-700 bg-white/80 dark:bg-slate-800/80 text-slate-800 dark:text-slate-100 hover:bg-white dark:hover:bg-slate-700 cursor-pointer"
+              >
+                <PanelLeftOpen className="w-4 h-4 accent-text" />
+                Mở danh sách
+              </button>
+            )}
+            <span className="text-xs font-bold text-slate-800 dark:text-slate-200">
+              Chọn bài ({filteredProblems.length} bài)
+            </span>
+          </div>
           <span className="text-xs font-semibold text-emerald-600 dark:text-emerald-400">
             {progress.solvedProblemIds.length}/{wecodeProblems.length} AC
           </span>
         </div>
-        <select
-          aria-label="Chọn bài tập trên di động"
-          value={problem.id}
-          onChange={(e) => onSelectProblem(e.target.value)}
-          className="w-full min-h-[44px] px-3 py-2 rounded-xl text-sm font-medium bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100"
-        >
-          {filteredProblems.map((p) => (
-            <option key={p.id} value={p.id}>
-              {progress.solvedProblemIds.includes(p.id) ? '[AC] ' : ''}
-              {p.wecodeId} — {p.title}
-            </option>
-          ))}
-        </select>
-        <div className="grid grid-cols-2 gap-2">
-          <button
-            type="button"
-            disabled={currentIndex <= 0}
-            onClick={() =>
-              currentIndex > 0 && onSelectProblem(filteredProblems[currentIndex - 1].id)
-            }
-            className="min-h-[44px] px-3 py-2 rounded-xl text-xs font-semibold border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 disabled:opacity-40 cursor-pointer"
+        <div className="flex flex-col sm:flex-row gap-2">
+          <select
+            aria-label="Chọn bài tập trên di động"
+            value={problem.id}
+            onChange={(e) => onSelectProblem(e.target.value)}
+            className="flex-1 min-h-[44px] px-3 py-2 rounded-xl text-sm font-medium bg-white/80 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100"
           >
-            ← Bài trước
-          </button>
-          <button
-            type="button"
-            disabled={currentIndex < 0 || currentIndex >= filteredProblems.length - 1}
-            onClick={() =>
-              currentIndex >= 0 &&
-              currentIndex < filteredProblems.length - 1 &&
-              onSelectProblem(filteredProblems[currentIndex + 1].id)
-            }
-            className="min-h-[44px] px-3 py-2 rounded-xl text-xs font-semibold border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 disabled:opacity-40 cursor-pointer"
-          >
-            Bài tiếp →
-          </button>
+            {filteredProblems.map((p) => (
+              <option key={p.id} value={p.id}>
+                {progress.solvedProblemIds.includes(p.id) ? '[AC] ' : ''}
+                {p.wecodeId} — {p.title}
+              </option>
+            ))}
+          </select>
+          <div className="grid grid-cols-2 sm:flex gap-2 shrink-0">
+            <button
+              type="button"
+              disabled={currentIndex <= 0}
+              onClick={() =>
+                currentIndex > 0 && onSelectProblem(filteredProblems[currentIndex - 1].id)
+              }
+              className="min-h-[44px] px-3 py-2 rounded-xl text-xs font-semibold border border-slate-200 dark:border-slate-700 bg-white/80 dark:bg-slate-800/80 text-slate-700 dark:text-slate-200 disabled:opacity-40 cursor-pointer whitespace-nowrap"
+            >
+              ← Bài trước
+            </button>
+            <button
+              type="button"
+              disabled={currentIndex < 0 || currentIndex >= filteredProblems.length - 1}
+              onClick={() =>
+                currentIndex >= 0 &&
+                currentIndex < filteredProblems.length - 1 &&
+                onSelectProblem(filteredProblems[currentIndex + 1].id)
+              }
+              className="min-h-[44px] px-3 py-2 rounded-xl text-xs font-semibold border border-slate-200 dark:border-slate-700 bg-white/80 dark:bg-slate-800/80 text-slate-700 dark:text-slate-200 disabled:opacity-40 cursor-pointer whitespace-nowrap"
+            >
+              Bài tiếp →
+            </button>
+          </div>
         </div>
       </div>
 
       {/* Desktop Problem List Sidebar */}
-      <aside className="hidden lg:block lg:col-span-4 space-y-3">
-        <div className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
-          <div className="flex items-center justify-between">
-            <h2 className="text-sm font-bold text-slate-900 dark:text-slate-100">
-              Ngân hàng bài tập Wecode & CK
-            </h2>
-            <span className="text-xs font-semibold text-emerald-600 dark:text-emerald-400">
-              {progress.solvedProblemIds.length}/{wecodeProblems.length} AC
-            </span>
-          </div>
+      {!sidebarCollapsed && (
+        <aside className="hidden lg:block lg:col-span-4 space-y-3">
+          <div className="p-4 rounded-2xl glass-surface space-y-3 sticky top-28">
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="text-sm font-bold text-slate-900 dark:text-slate-100">
+                Ngân hàng bài tập
+              </h2>
+              <div className="flex items-center gap-2">
+                <span className="text-xs font-semibold text-emerald-600 dark:text-emerald-400">
+                  {progress.solvedProblemIds.length}/{wecodeProblems.length} AC
+                </span>
+                <button
+                  type="button"
+                  onClick={onToggleSidebar}
+                  aria-label="Thu gọn danh sách bài tập"
+                  title="Thu gọn danh sách (tối ưu máy tính bảng)"
+                  className="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-700/70 transition-colors cursor-pointer"
+                >
+                  <PanelLeftClose className="w-4 h-4" />
+                  Gọn
+                </button>
+              </div>
+            </div>
 
           <select
             aria-label="Lọc theo chương"
@@ -227,11 +267,12 @@ export function PracticeTab({
           </div>
         </div>
       </aside>
+      )}
 
       {/* Main Problem & Solution Area */}
-      <section className="lg:col-span-8 space-y-5">
+      <section className={`${sidebarCollapsed ? 'lg:col-span-12' : 'lg:col-span-8'} space-y-5`}>
         {/* Statement Card */}
-        <div className="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+        <div className="p-5 rounded-2xl glass-surface space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <div className="text-xs font-medium text-blue-600 dark:text-blue-400">
@@ -289,7 +330,7 @@ export function PracticeTab({
         </div>
 
         {/* Code Editor & Judge */}
-        <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+        <div className="rounded-2xl glass-surface overflow-hidden">
           <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 bg-slate-50 dark:bg-slate-800/70 border-b border-slate-200 dark:border-slate-800">
             <span className="text-sm font-bold text-slate-900 dark:text-slate-100">
               Ô lời giải của bạn (C++ · Tự động lưu nháp)
@@ -443,7 +484,7 @@ export function PracticeTab({
         </div>
 
         {/* Hints & Sample Solution */}
-        <div className="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+        <div className="p-5 rounded-2xl glass-surface space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <button
               type="button"

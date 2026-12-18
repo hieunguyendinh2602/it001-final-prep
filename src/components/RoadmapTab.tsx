@@ -74,7 +74,7 @@ export function RoadmapTab({
     <div className="space-y-6">
       {/* Top Progress Overview */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-        <div className="lg:col-span-2 p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+        <div className="lg:col-span-2 p-5 rounded-2xl glass-surface space-y-4">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
               <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-blue-600 dark:text-blue-400">
@@ -122,7 +122,7 @@ export function RoadmapTab({
           </div>
         </div>
 
-        <div className="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between space-y-4">
+        <div className="p-5 rounded-2xl glass-surface flex flex-col justify-between space-y-4">
           <div className="space-y-1.5">
             <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">
               Lưu & Sao lưu tiến trình
@@ -212,10 +212,8 @@ export function RoadmapTab({
           return (
             <div
               key={day.day}
-              className={`p-5 rounded-2xl border transition-colors bg-white dark:bg-slate-900 shadow-sm space-y-4 ${
-                allDone
-                  ? 'border-emerald-300 dark:border-emerald-800/80'
-                  : 'border-slate-200 dark:border-slate-800'
+              className={`p-5 rounded-2xl glass-surface transition-colors space-y-4 ${
+                allDone ? '!border-emerald-400/70 dark:!border-emerald-700/80' : ''
               }`}
             >
               <div className="flex items-start justify-between gap-3">
