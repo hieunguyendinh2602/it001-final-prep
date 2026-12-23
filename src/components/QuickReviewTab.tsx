@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { CheckCircle2, Circle, Eye, EyeOff, ArrowRight, Zap, ClipboardCheck } from 'lucide-react';
 import { quickReviewItems } from '../data/reviewAndSummaryData';
-import type { ExamScoreRecord, UserProgress } from '../types/curriculum';
+import type { BookmarkItem, ExamScoreRecord, UserProgress } from '../types/curriculum';
 import { MockExamPanel } from './MockExamPanel';
 
 interface QuickReviewTabProps {
@@ -9,6 +9,7 @@ interface QuickReviewTabProps {
   onToggleReviewed: (chapterId: string) => void;
   onJumpToTheory: (chapterId: string) => void;
   onSaveExamScore: (examId: string, record: ExamScoreRecord) => void;
+  onToggleBookmark: (item: BookmarkItem) => void;
 }
 
 export function QuickReviewTab({
@@ -16,6 +17,7 @@ export function QuickReviewTab({
   onToggleReviewed,
   onJumpToTheory,
   onSaveExamScore,
+  onToggleBookmark,
 }: QuickReviewTabProps) {
   const [mode, setMode] = useState<'cards' | 'exam'>('cards');
   const [quizAnswers, setQuizAnswers] = useState<Record<string, string>>({});
@@ -68,7 +70,11 @@ export function QuickReviewTab({
       </div>
 
       {mode === 'exam' ? (
-        <MockExamPanel progress={progress} onSaveScore={onSaveExamScore} />
+        <MockExamPanel
+          progress={progress}
+          onSaveScore={onSaveExamScore}
+          onToggleBookmark={onToggleBookmark}
+        />
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
           {quickReviewItems.map((item) => {

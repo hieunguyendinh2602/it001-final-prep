@@ -27,6 +27,18 @@ export const theoryChapters: TheoryChapter[] = [
         heading: '1. Kiểu dữ liệu cơ bản, RAM & giới hạn tràn số',
         plainExplanation:
           'Bộ nhớ RAM gồm rất nhiều ô nhớ 1 byte có địa chỉ duy nhất. Mỗi biến giống như một chiếc hộp kích thước cố định; chọn hộp quá nhỏ khi nhân hoặc cộng số lớn sẽ gây tràn số (overflow) ra số âm hoặc kết quả sai hoàn toàn.',
+        summaryTable: {
+          title: 'Bảng kích thước & miền giá trị kiểu dữ liệu chuẩn C++ (Slide Chương 3.1)',
+          headers: ['Kiểu', 'Kích thước', 'Miền giá trị / Đặc điểm', 'Ví dụ'],
+          rows: [
+            ['`char`', '1 byte', 'Mã ASCII 1 ký tự (`\'0\'=48`, `\'A\'=65`, `\'a\'=97`)', "`'A'`, `'0'`"],
+            ['`int`', '4 byte', 'Khoảng `-2.14×10^9` đến `+2.14×10^9`', '`-5`, `732`'],
+            ['`long long`', '8 byte', 'Khoảng `±9.22×10^18` (dùng khi nhân số lớn / giai thừa)', '`1LL * a * b`'],
+            ['`float`', '4 byte', 'Số thực (~7 chữ số thập phân chính xác)', '`1.6f`, `(float)8/5`'],
+            ['`double`', '8 byte', 'Số thực (~15 chữ số chính xác, ưu tiên dùng)', '`8.0/5`, `3.14`'],
+            ['`bool`', '1 byte', 'Chỉ `true` (`1`) hoặc `false` (`0`)', '`true`, `false`'],
+          ],
+        },
         keyPoints: [
           'int (4 bytes): lưu từ khoảng -2.14×10^9 đến +2.14×10^9. Nhân hai số 10^5 với nhau là tràn ngay!',
           'long long (8 bytes): lưu tới ~9.22×10^18. Khi đề cho n <= 10^9 hoặc tính tích/giai thừa, luôn dùng long long.',
@@ -62,6 +74,20 @@ export const theoryChapters: TheoryChapter[] = [
         heading: '2. Toán tử bẫy: ++i vs i++, ?:, short-circuit &&/|| và chuỗi so sánh',
         plainExplanation:
           'Slide Chương 3.2 và cả 2 đề thi cuối kỳ đều xoáy mạnh vào độ ưu tiên toán tử, tiền tố/hậu tố và chuỗi so sánh liên tiếp — đây là vùng dễ kiếm 1.0–1.5 điểm nhất nếu nắm rõ quy tắc.',
+        summaryTable: {
+          title: 'Thứ tự ưu tiên toán tử thường thi (từ cao xuống thấp — Slide Chương 3.2)',
+          headers: ['Mức', 'Toán tử', 'Chiều kết hợp', 'Lưu ý bẫy thi'],
+          rows: [
+            ['1', '`()` `[]`', 'Trái → phải', 'Ngoặc tròn luôn tính trước tiên'],
+            ['2', '`++` `--` `!` `(kiểu)`', 'Phải → trái', '`(float)8/5 = 1.6` nhưng `(float)(8/5) = 1`'],
+            ['3', '`*` `/` `%`', 'Trái → phải', '`%` chỉ dùng cho số nguyên'],
+            ['4', '`+` `-`', 'Trái → phải', 'Tính sau nhân/chia/lấy dư'],
+            ['5', '`<` `<=` `>` `>=`', 'Trái → phải', '`12>10>5` thành `(12>10)>5` → `0`'],
+            ['6', '`==` `!=`', 'Trái → phải', 'Đừng nhầm gán `=` với so sánh `==`'],
+            ['7', '`&&` rồi `||`', 'Trái → phải', 'Ngắn mạch (short-circuit) bỏ qua vế phải'],
+            ['8', '`?:` và `=`', 'Phải → trái', 'Thực hiện sau cùng'],
+          ],
+        },
         keyPoints: [
           '++i (tiền tố): tăng i lên 1 TRƯỚC rồi mới dùng giá trị mới. i++ (hậu tố): dùng giá trị CŨ tính xong rồi mới tăng.',
           'Chuỗi so sánh 12>10>5 trong C++ KHÔNG phải toán học! C++ tính từ trái sang phải: (12>10) là 1, sau đó lấy 1>5 ra 0.',
@@ -188,7 +214,16 @@ int main(){
         id: 'c4-loop',
         heading: '2. Vòng lặp for, while, do-while & continue / break',
         plainExplanation:
-          'for hợp khi biết trước số lần lặp; while kiểm tra điều kiện TRƯỚC khi chạy (có thể chạy 0 lần); do-while chạy thân ÍT NHẤT 1 lần rồi mới kiểm tra điều kiện ở cuối.',
+          '`for` hợp khi biết trước số lần lặp; `while` kiểm tra điều kiện TRƯỚC khi chạy (có thể chạy 0 lần); `do-while` chạy thân ÍT NHẤT 1 lần rồi mới kiểm tra điều kiện ở cuối.',
+        summaryTable: {
+          title: 'So sánh 3 vòng lặp cơ bản (Slide Chương 4.2)',
+          headers: ['Vòng lặp', 'Kiểm tra ĐK', 'Số lần chạy tối thiểu', 'Khi nào nên dùng'],
+          rows: [
+            ['`for`', 'Đầu mỗi vòng', '0 lần', 'Biết trước số lần lặp / duyệt mảng'],
+            ['`while`', 'Đầu mỗi vòng', '0 lần', 'Lặp theo điều kiện, vd: `while(N>0)` tách chữ số'],
+            ['`do-while`', 'Cuối mỗi vòng', '1 lần', 'Nhập kiểm tra hợp lệ, cộng dồn ít nhất 1 lần'],
+          ],
+        },
         keyPoints: [
           'continue trong for vẫn chạy bước cập nhật i++ rồi mới xét lại điều kiện. Trong while/do-while, continue nhảy thẳng tới bước kiểm tra điều kiện.',
           'break thoát ngay vòng lặp gần nhất chứa nó (không thoát vòng lặp ngoài nếu lồng nhau).',
@@ -282,7 +317,17 @@ int main(){
         id: 'c5-ref',
         heading: '1. Tham trị (int a), Tham chiếu (int &a) & Bẫy Aliasing',
         plainExplanation:
-          'Truyền tham trị giống như photo tờ giấy: sửa bản photo không làm bản gốc thay đổi. Truyền tham chiếu (&) là đặt thêm một biệt danh cho cùng đúng biến gốc trong RAM.',
+          'Truyền tham trị giống như photo tờ giấy: sửa bản photo không làm bản gốc thay đổi. Truyền tham chiếu (`&`) là đặt thêm một biệt danh cho cùng đúng biến gốc trong RAM.',
+        summaryTable: {
+          title: 'Phân biệt Tham trị & Tham chiếu (Slide Chương 5.1)',
+          headers: ['Tiêu chí', 'Tham trị `int x`', 'Tham chiếu `int &x`'],
+          rows: [
+            ['Ô nhớ RAM', 'Tạo bản sao mới tách biệt', 'Dùng chung đúng ô nhớ biến gốc'],
+            ['Thay đổi biến ngoài `main`?', 'Không', 'Có (bắt buộc cho `Nhap`, `HoanVi`, `RutGon`)'],
+            ['Truyền hằng / biểu thức `f(5)`', 'Được phép', 'Lỗi biên dịch! Chỉ truyền biến'],
+            ['Rủi ro phòng thi', 'Quên `&` khiến `main` giữ giá trị cũ', 'Bẫy aliasing khi gọi `f(a, a)`'],
+          ],
+        },
         keyPoints: [
           'Hàm Nhap, HoanVi, RutGon muốn giữ thay đổi ra ngoài main BẮT BUỘC phải dùng tham chiếu (&).',
           'Không được truyền hằng số (vd: 5) hoặc biểu thức (vd: a+b) vào tham số int &x.',
@@ -418,7 +463,17 @@ int main(){
         id: 'c6-str',
         heading: '2. Chuỗi char[] (C-string) vs string & Xử lý buffer nhập liệu',
         plainExplanation:
-          'Chuỗi kiểu C là mảng char kết thúc bằng ký tự đặc biệt \'\\0\' (null terminator). Mọi hàm chuẩn như cout<<s, strlen chỉ dừng khi gặp \'\\0\'. Nếu trộn cin>> (đọc số) với getline() (đọc cả dòng), dấu Enter thừa còn kẹt trong buffer sẽ làm getline đọc chuỗi rỗng!',
+          'Chuỗi kiểu C là mảng `char` kết thúc bằng ký tự đặc biệt `\'\\0\'` (null terminator). Mọi hàm chuẩn như `cout<<s`, `strlen` chỉ dừng khi gặp `\'\\0\'`. Nếu trộn `cin>>` (đọc số) với `getline()` (đọc cả dòng), dấu Enter thừa còn kẹt trong buffer sẽ làm `getline` đọc chuỗi rỗng!',
+        summaryTable: {
+          title: 'So sánh chuỗi C-string `char[]` vs `std::string` (Slide Chương 6.3)',
+          headers: ['Đặc điểm', 'C-string `char s[]`', '`std::string`'],
+          rows: [
+            ['Thư viện', 'Không cần (hoặc `<cstring>`)', 'Cần `#include <string>`'],
+            ['Ký tự kết thúc', "Bắt buộc `'\\0'` cuối chuỗi", 'Tự quản lý độ dài (`s.length()`)'],
+            ['Gán chuỗi mới', 'Không được `s="hi"` (dùng vòng lặp / `strcpy`)', 'Gán trực tiếp `s="hi"`'],
+            ['Nhập cả dòng có dấu cách', '`cin.getline(s, max)`', '`getline(cin>>ws, s)`'],
+          ],
+        },
         keyPoints: [
           'char s1[] = {\'C\',\'h\',\'a\',\'t\'}; có 4 byte (KHÔNG có \'\\0\'). Còn char *s2 = "Chat"; có 5 byte (tự thêm \'\\0\')!',
           'Không được gán char s[10]; s = "hello"; — chỉ được khởi tạo lúc khai báo, sau đó dùng vòng lặp hoặc strcpy.',
@@ -636,7 +691,17 @@ int main(){
         id: 'c8-dyn',
         heading: '2. Cấp phát động new / delete[] & Mảng động 2D / struct',
         plainExplanation:
-          'Mảng tĩnh cố định kích thước lúc biên dịch. Cấp phát động giúp xin đúng n ô nhớ trên Heap khi chương trình đang chạy (rất hay ra trong câu điền khuyết cuối đề như struct DAGIAC).',
+          'Mảng tĩnh cố định kích thước lúc biên dịch. Cấp phát động giúp xin đúng `n` ô nhớ trên Heap khi chương trình đang chạy (rất hay ra trong câu điền khuyết cuối đề như `struct DAGIAC`).',
+        summaryTable: {
+          title: 'Cấp phát & Giải phóng bộ nhớ động (Slide Chương 8.2)',
+          headers: ['Đối tượng', 'Lệnh cấp phát (Heap)', 'Lệnh giải phóng', 'Lưu ý'],
+          rows: [
+            ['1 biến đơn', '`int *p = new int(3);`', '`delete p;`', 'Không thêm `[]`'],
+            ['Mảng động 1D', '`DIEM *p = new DIEM[n];`', '`delete[] p;`', 'Bắt buộc có `[]`'],
+            ['Mảng động 2D', '`new int*[r]` rồi từng `new int[c]`', 'Xóa từng `delete[] p[i]` rồi `delete[] p`', 'Giải phóng theo thứ tự ngược lại'],
+            ['Vùng nhớ Stack vs Heap', 'Tự thu hồi khi thoát hàm', 'Phải tự `delete` kẻo rò rỉ (memory leak)', 'Gán `p=nullptr;` sau khi xóa'],
+          ],
+        },
         keyPoints: [
           '1 biến: int *p = new int(3); → giải phóng: delete p;.',
           'Mảng 1D: DIEM *p = new DIEM[n]; → giải phóng: delete[] p; (nhớ cặp []).',

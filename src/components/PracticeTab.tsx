@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import {
+  Bookmark,
   Play,
   CheckCheck,
   Lightbulb,
@@ -16,7 +17,7 @@ import {
   PanelLeftOpen,
 } from 'lucide-react';
 import { wecodeProblems } from '../data/wecodeProblems';
-import type { UserProgress } from '../types/curriculum';
+import type { BookmarkItem, UserProgress } from '../types/curriculum';
 import { compileAndRunCpp, type CompileRunResult, normalizeJudgeOutput } from '../utils/cppRunner';
 import { analyzeCppStyle } from '../utils/styleChecker';
 
@@ -26,6 +27,7 @@ interface PracticeTabProps {
   progress: UserProgress;
   onSaveSolution: (problemId: string, code: string) => void;
   onMarkSolved: (problemId: string, solved: boolean) => void;
+  onToggleBookmark: (item: BookmarkItem) => void;
   sidebarCollapsed: boolean;
   onToggleSidebar: () => void;
 }
@@ -45,6 +47,7 @@ export function PracticeTab({
   progress,
   onSaveSolution,
   onMarkSolved,
+  onToggleBookmark,
   sidebarCollapsed,
   onToggleSidebar,
 }: PracticeTabProps) {
@@ -154,7 +157,7 @@ export function PracticeTab({
             aria-label="Chọn bài tập trên di động"
             value={problem.id}
             onChange={(e) => onSelectProblem(e.target.value)}
-            className="flex-1 min-h-[44px] px-3 py-2 rounded-xl text-sm font-medium bg-white/80 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100"
+            className="flex-1 min-w-0 w-full min-h-[44px] px-3 py-2 rounded-xl text-sm font-medium bg-white/80 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100"
           >
             {filteredProblems.map((p) => (
               <option key={p.id} value={p.id}>
@@ -282,19 +285,49 @@ export function PracticeTab({
                 {problem.title}
               </h2>
             </div>
-            <button
-              type="button"
-              onClick={() =>
-                onMarkSolved(problem.id, !progress.solvedProblemIds.includes(problem.id))
-              }
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer ${
-                progress.solvedProblemIds.includes(problem.id)
-                  ? 'bg-emerald-100 dark:bg-emerald-950 border-emerald-300 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300'
-                  : 'border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
-              }`}
-            >
-              {progress.solvedProblemIds.includes(problem.id) ? 'Đã hoàn thành (AC)' : 'Đánh dấu đã làm'}
-            </button>
+            <div className="flex items-center gap-2">
+              {(() => {
+                const bId = `problem:${problem.id}`;
+                const saved = (progress.bookmarks ?? []).some((b) => b.id === bId);
+                return (
+                  <button
+                    type="button"
+                    aria-pressed={saved}
+                    aria-label={saved ? `Bỏ lưu ${problem.title}` : `Lưu bài ${problem.title}`}
+                    onClick={() =>
+                      onToggleBookmark({
+                        id: bId,
+                        kind: 'problem',
+                        targetId: problem.id,
+                        title: problem.title,
+                        badge: problem.wecodeId,
+                      })
+                    }
+                    className={`inline-flex items-center gap-1 min-h-[34px] px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer ${
+                      saved
+                        ? 'bg-amber-100 dark:bg-amber-950/70 border-amber-300 dark:border-amber-700 text-amber-800 dark:text-amber-300'
+                        : 'border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+                    }`}
+                  >
+                    <Bookmark className={`w-3.5 h-3.5 ${saved ? 'fill-current' : ''}`} />
+                    <span className="hidden sm:inline">{saved ? 'Đã lưu' : 'Lưu'}</span>
+                  </button>
+                );
+              })()}
+              <button
+                type="button"
+                onClick={() =>
+                  onMarkSolved(problem.id, !progress.solvedProblemIds.includes(problem.id))
+                }
+                className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer ${
+                  progress.solvedProblemIds.includes(problem.id)
+                    ? 'bg-emerald-100 dark:bg-emerald-950 border-emerald-300 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300'
+                    : 'border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+                }`}
+              >
+                {progress.solvedProblemIds.includes(problem.id) ? 'Đã hoàn thành (AC)' : 'Đánh dấu đã làm'}
+              </button>
+            </div>
           </div>
 
           <p className="text-sm text-slate-700 dark:text-slate-200 leading-relaxed">

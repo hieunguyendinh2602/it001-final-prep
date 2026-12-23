@@ -28,10 +28,26 @@ export interface TheoryExample {
   examNote: string;
 }
 
+export interface SummaryTable {
+  title?: string;
+  headers: string[];
+  rows: string[][];
+}
+
+export interface BookmarkItem {
+  id: string;
+  kind: 'concept' | 'problem' | 'exam';
+  targetId: string;
+  parentId?: string;
+  title: string;
+  badge: string;
+}
+
 export interface TheoryConcept {
   id: string;
   heading: string;
   plainExplanation: string;
+  summaryTable?: SummaryTable;
   keyPoints: string[];
   trapWarning?: string;
   deepDive?: DeepDiveNote;
@@ -162,4 +178,5 @@ export interface UserProgress {
   userSolutions: Record<string, string>;
   notes: Record<string, string>;
   examScores?: Record<string, ExamScoreRecord>;
+  bookmarks?: BookmarkItem[];
 }

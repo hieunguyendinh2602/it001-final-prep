@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import type { ExamScoreRecord, UserProgress } from '../types/curriculum';
+import type { BookmarkItem, ExamScoreRecord, UserProgress } from '../types/curriculum';
 
 const STORAGE_KEY = 'it001_uit_prep_progress_v1';
 
@@ -10,6 +10,7 @@ const defaultProgress: UserProgress = {
   userSolutions: {},
   notes: {},
   examScores: {},
+  bookmarks: [],
 };
 
 export function useProgress() {
@@ -25,6 +26,7 @@ export function useProgress() {
         userSolutions: parsed.userSolutions ?? {},
         notes: parsed.notes ?? {},
         examScores: parsed.examScores ?? {},
+        bookmarks: Array.isArray(parsed.bookmarks) ? parsed.bookmarks : [],
       };
     } catch {
       return defaultProgress;
@@ -90,6 +92,17 @@ export function useProgress() {
     }));
   };
 
+  const toggleBookmark = (item: BookmarkItem) => {
+    setProgress((prev) => {
+      const list = prev.bookmarks ?? [];
+      const exists = list.some((b) => b.id === item.id);
+      return {
+        ...prev,
+        bookmarks: exists ? list.filter((b) => b.id !== item.id) : [item, ...list],
+      };
+    });
+  };
+
   const exportProgress = (): string => JSON.stringify(progress, null, 2);
 
   const importProgress = (rawJson: string): boolean => {
@@ -105,6 +118,7 @@ export function useProgress() {
         userSolutions: parsed.userSolutions ?? {},
         notes: parsed.notes ?? {},
         examScores: parsed.examScores ?? {},
+        bookmarks: Array.isArray(parsed.bookmarks) ? parsed.bookmarks : [],
       });
       return true;
     } catch {
@@ -121,6 +135,7 @@ export function useProgress() {
     toggleChapterReviewed,
     saveSolution,
     saveExamScore,
+    toggleBookmark,
     exportProgress,
     importProgress,
     resetProgress,

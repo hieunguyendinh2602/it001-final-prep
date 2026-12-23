@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import {
+  Bookmark,
   Clock,
   Pause,
   Play,
@@ -10,11 +11,12 @@ import {
   Send,
 } from 'lucide-react';
 import { mockExamSets } from '../data/mockExamsData';
-import type { ExamScoreRecord, UserProgress } from '../types/curriculum';
+import type { BookmarkItem, ExamScoreRecord, UserProgress } from '../types/curriculum';
 
 interface MockExamPanelProps {
   progress: UserProgress;
   onSaveScore: (examId: string, record: ExamScoreRecord) => void;
+  onToggleBookmark: (item: BookmarkItem) => void;
 }
 
 function normalizeAnswer(val: string): string {
@@ -27,7 +29,7 @@ function formatTime(totalSeconds: number): string {
   return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
 }
 
-export function MockExamPanel({ progress, onSaveScore }: MockExamPanelProps) {
+export function MockExamPanel({ progress, onSaveScore, onToggleBookmark }: MockExamPanelProps) {
   const [selectedExamId, setSelectedExamId] = useState<string>(mockExamSets[0].id);
   const exam = mockExamSets.find((e) => e.id === selectedExamId) ?? mockExamSets[0];
 
@@ -224,25 +226,55 @@ export function MockExamPanel({ progress, onSaveScore }: MockExamPanelProps) {
                     · {q.points}đ
                   </span>
                 </div>
-                {submitted && (
-                  <span
-                    className={`inline-flex items-center gap-1 text-xs font-bold ${
-                      isCorrect
-                        ? 'text-emerald-600 dark:text-emerald-400'
-                        : 'text-red-600 dark:text-red-400'
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      onToggleBookmark({
+                        id: `exam:${exam.id}:${q.id}`,
+                        kind: 'exam',
+                        targetId: exam.id,
+                        parentId: q.id,
+                        title: `${exam.title} · ${q.numberLabel}`,
+                        badge: 'Đề thi thử',
+                      })
+                    }
+                    aria-label={`Lưu ${q.numberLabel}`}
+                    aria-pressed={(progress.bookmarks ?? []).some((b) => b.id === `exam:${exam.id}:${q.id}`)}
+                    className={`inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-semibold border transition-colors cursor-pointer ${
+                      (progress.bookmarks ?? []).some((b) => b.id === `exam:${exam.id}:${q.id}`)
+                        ? 'bg-amber-100 dark:bg-amber-950/70 border-amber-300 dark:border-amber-700 text-amber-800 dark:text-amber-300'
+                        : 'border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
                     }`}
                   >
-                    {isCorrect ? (
-                      <>
-                        <CheckCircle2 className="w-4 h-4" /> Đúng
-                      </>
-                    ) : (
-                      <>
-                        <XCircle className="w-4 h-4" /> Chưa đúng
-                      </>
-                    )}
-                  </span>
-                )}
+                    <Bookmark
+                      className={`w-3.5 h-3.5 ${
+                        (progress.bookmarks ?? []).some((b) => b.id === `exam:${exam.id}:${q.id}`)
+                          ? 'fill-current'
+                          : ''
+                      }`}
+                    />
+                  </button>
+                  {submitted && (
+                    <span
+                      className={`inline-flex items-center gap-1 text-xs font-bold ${
+                        isCorrect
+                          ? 'text-emerald-600 dark:text-emerald-400'
+                          : 'text-red-600 dark:text-red-400'
+                      }`}
+                    >
+                      {isCorrect ? (
+                        <>
+                          <CheckCircle2 className="w-4 h-4" /> Đúng
+                        </>
+                      ) : (
+                        <>
+                          <XCircle className="w-4 h-4" /> Chưa đúng
+                        </>
+                      )}
+                    </span>
+                  )}
+                </div>
               </div>
 
               <p className="theory-prose font-medium text-slate-900 dark:text-slate-100">

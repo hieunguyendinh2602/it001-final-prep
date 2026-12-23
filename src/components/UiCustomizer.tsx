@@ -6,6 +6,9 @@ interface UiCustomizerProps {
   settings: UiSettings;
   onUpdate: (patch: Partial<UiSettings>) => void;
   onReset: () => void;
+  placement?: 'down' | 'up';
+  compact?: boolean;
+  label?: string;
 }
 
 const GLASS_OPTIONS: { id: GlassLevel; label: string }[] = [
@@ -28,7 +31,14 @@ const FONT_OPTIONS: { id: ReadingFontSize; label: string }[] = [
   { id: 'lg', label: 'Lớn' },
 ];
 
-export function UiCustomizer({ settings, onUpdate, onReset }: UiCustomizerProps) {
+export function UiCustomizer({
+  settings,
+  onUpdate,
+  onReset,
+  placement = 'down',
+  compact = false,
+  label = 'Tùy chỉnh',
+}: UiCustomizerProps) {
   const [open, setOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -57,17 +67,24 @@ export function UiCustomizer({ settings, onUpdate, onReset }: UiCustomizerProps)
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
         aria-label="Tùy chỉnh giao diện"
-        className="inline-flex items-center justify-center gap-1.5 min-h-[40px] sm:min-h-0 px-3 py-1.5 rounded-xl text-xs font-semibold border border-slate-200/80 dark:border-slate-700/80 bg-white/70 dark:bg-slate-800/70 hover:bg-white dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 transition-colors cursor-pointer"
+        title="Tùy chỉnh giao diện"
+        className={`inline-flex items-center justify-center gap-1.5 min-h-[40px] rounded-xl text-xs font-semibold border border-slate-200/80 dark:border-slate-700/80 bg-white/70 dark:bg-slate-800/70 hover:bg-white dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 transition-colors cursor-pointer ${
+          compact ? 'w-full px-2 py-2' : 'w-full sm:w-auto px-3 py-1.5'
+        }`}
       >
-        <SlidersHorizontal className="w-4 h-4 accent-text" />
-        <span className="hidden md:inline">Tùy chỉnh</span>
+        <SlidersHorizontal className="w-4 h-4 accent-text shrink-0" />
+        {!compact && <span className={placement === 'down' ? 'hidden md:inline' : 'inline'}>{label}</span>}
       </button>
 
       {open && (
         <div
           role="dialog"
           aria-label="Bảng tùy chỉnh giao diện"
-          className="fixed sm:absolute right-3 sm:right-0 top-16 sm:top-full sm:mt-2 w-[calc(100vw-1.5rem)] max-w-[300px] z-50 rounded-2xl p-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-2xl space-y-4"
+          className={`${
+            placement === 'up'
+              ? 'fixed left-4 bottom-20 sm:bottom-24 w-[280px] max-w-[calc(100vw-2rem)]'
+              : 'fixed sm:absolute right-3 sm:right-0 top-16 sm:top-full sm:mt-2 w-[calc(100vw-1.5rem)] max-w-[300px]'
+          } z-50 rounded-2xl p-4 bg-white dark:bg-[#0e1832] border border-slate-200 dark:border-slate-700/80 shadow-2xl space-y-4`}
         >
           <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-2">
             <span className="text-sm font-bold text-slate-900 dark:text-white">
